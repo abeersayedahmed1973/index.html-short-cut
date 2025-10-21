@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دول أفريقيا وعواصمها للأطفال</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body { 
+      font-family: 'Cairo', sans-serif; 
+      background-color: #f0f8ff; 
+      color: #222; 
+      padding: 20px; 
+      margin: 0;
+    }
+    h1 { 
+      text-align: center; 
+      color: #2d7dfc; 
+    }
+    #countries-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px; /* زيادة المسافة قليلاً */
+    }
+    .country {
+      background: #fff; 
+      border: 2px solid #2d7dfc; 
+      border-radius: 12px;
+      padding: 16px; 
+      cursor: pointer; 
+      transition: all 0.3s ease; /* تعديل الانتقال ليكون أكثر سلاسة */
+      width: 310px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+    .country.expanded {
+      /* يمكن إضافة تنسيقات خاصة عند فتح البطاقة هنا */
+    }
+    .country:hover { 
+      background: #e0f2ff;
+      transform: translateY(-5px);
+      box-shadow: 0 6px A12px rgba(0,0,0,0.1);
+    }
+    
+    .country-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .flag {
+      width: 50px;
+      height: 34px;
+      object-fit: cover;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .country-header strong {
+      font-size: 1.15em;
+    }
+
+    .country-details {
+      display: none;
+      margin-top: 15px;
+    }
+    .desc-image {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background-color: #eee; /* لون خلفية للصور قبل التحميل */
+    }
+    .capital {
+        font-weight: bold;
+        color: #d9534f;
+    }
+    .description { 
+      color: #555;
+      font-size: 0.95em;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌍 دول أفريقيا وعواصمها للأطفال</h1>
+
+  <div id="countries-container"></div>
+
+  <script>
+    // --- 1. البيانات الكاملة لـ 54 دولة ---
+    // تم استخدام خدمة Placehold.co لصور الوصف، يمكنك استبدالها بصور حقيقية لاحقاً.
+    const countriesData = [
+      { name: "مصر", capital: "القاهرة", description: "تشتهر بالأهرامات.", code: "eg" },
+      { name: "الجزائر", capital: "الجزائر", description: "معروفة بمبانيها البيضاء.", code: "dz" },
+      { name: "المغرب", capital: "الرباط", description: "مشهورة بأسوارها وحدائقها.", code: "ma" },
+      { name: "تونس", capital: "تونس", description: "معروفة بأسواقها القديمة.", code: "tn" },
+      { name: "ليبيا", capital: "طرابلس", description: "مدينة ساحلية تاريخية.", code: "ly" },
+      { name: "السودان", capital: "الخرطوم", description: "ملتقى النيلين الأزرق والأبيض.", code: "sd" },
+      { name: "جنوب السودان", capital: "جوبا", description: "عاصمة أحدث دولة في أفريقيا.", code: "ss" },
+      { name: "نيجيريا", capital: "أبوجا", description: "تقع في وسط البلاد.", code: "ng" },
+      { name: "غانا", capital: "أكرا", description: "مدينة ساحلية نابضة بالحياة.", code: "gh" },
+      { name: "كينيا", capital: "نيروبي", description: "تشتهر بحديقتها الوطنية.", code: "ke" },
+      { name: "جنوب أفريقيا", capital: "بريتوريا (الإدارية)", description: "لها 3 عواصم.", code: "za" },
+      { name: "إثيوبيا", capital: "أديس أبابا", description: "مقر الاتحاد الأفريقي.", code: "et" },
+      { name: "الصومال", capital: "مقديشو", description: "مدينة ساحلية وعاصمة الصومال.", code: "so" },
+      { name: "أوغندا", capital: "كمبالا", description: "تشتهر بتلالها السبعة.", code: "ug" },
+      { name: "تنزانيا", capital: "دودوما", description: "العاصمة الرسمية لتنزانيا.", code: "tz" },
+      { name: "السنغال", capital: "داكار", description: "مدينة في أقصى غرب أفريقيا.", code: "sn" },
+      { name: "ساحل العاج", capital: "ياموسوكرو", description: "العاصمة السياسية.", code: "ci" },
+      { name: "الكاميرون", capital: "ياوندي", description: "تعرف بـ 'مدينة التلال السبعة'.", code: "cm" },
+      { name: "أنغولا", capital: "لواندا", description: "مدينة ساحلية على الأطلسي.", code: "ao" },
+      { name: "موريتانيا", capital: "نواكشوط", description: "أكبر مدن موريتانيا.", code: "mr" },
+      { name: "مالي", capital: "باماكو", description: "تقع على نهر النيجر.", code: "ml" },
+      { name: "النيجر", capital: "نيامي", description: "تقع أيضاً على نهر النيجر.", code: "ne" },
+      { name: "تشاد", capital: "نجامينا", description: "عاصمة دولة تشاد.", code: "td" },
+      { name: "بوركينا فاسو", capital: "واغادوغو", description: "مركزها الثقافي.", code: "bf" },
+      { name: "غينيا", capital: "كوناكري", description: "تقع على شبه جزيرة.", code: "gn" },
+      { name: "رواندا", capital: "كيغالي", description: "تشتهر بنظافتها وتنظيمها.", code: "rw" },
+      { name: "بوروندي", capital: "جيتيغا", description: "العاصمة السياسية الجديدة.", code: "bi" },
+      { name: "بنين", capital: "بورتو نوفو", description: "العاصمة الرسمية لبنين.", code: "bj" },
+      { name: "توغو", capital: "لومي", description: "مدينة ساحلية هادئة.", code: "tg" },
+      { name: "سيراليون", capital: "فريتاون", description: "لها ميناء طبيعي كبير.", code: "sl" },
+      { name: "ليبيريا", capital: "مونروفيا", description: "عاصمة دولة ليبيريا.", code: "lr" },
+      { name: "جمهورية أفريقيا الوسطى", capital: "بانغي", description: "تقع على نهر أوبانغي.", code: "cf" },
+      { name: "جمهورية الكونغو", capital: "برازافيل", description: "تقابل كينشاسا عبر النهر.", code: "cg" },
+      { name: "جمهورية الكونغو الديمقراطية", capital: "كينشاسا", description: "إحدى أكبر مدن أفريقيا.", code: "cd" },
+      { name: "زامبيا", capital: "لوساكا", description: "مركزها التجاري والسياسي.", code: "zm" },
+      { name: "زيمبابوي", capital: "هراري", description: "تشتهر بشوارعها الواسعة.", code: "zw" },
+      { name: "ملاوي", capital: "ليلونغوي", description: "هي مدينة مخطط لها.", code: "mw" },
+      { name: "موزمبيق", capital: "مابوتو", description: "تطل على المحيط الهندي.", code: "mz" },
+      { name: "بوتسوانا", capital: "غابورون", description: "واحدة من أسرع المدن نمواً.", code: "bw" },
+      { name: "ناميبيا", capital: "ويندهوك", description: "تقع في وسط البلاد.", code: "na" },
+      { name: "مدغشقر", capital: "أنتاناناريفو", description: "تعرف بـ 'مدينة الألف'.", code: "mg" },
+      { name: "جزر القمر", capital: "موروني", description: "تقع على جزيرة القمر الكبرى.", code: "km" },
+      { name: "موريشيوس", capital: "بورت لويس", description: "مركزها المالي.", code: "mu" },
+      { name: "سيشيل", capital: "فيكتوريا", description: "من أصغر العواصم في العالم.", code: "sc" },
+      { name: "إريتريا", capital: "أسمرة", description: "تشتهر بهندستها الإيطالية.", code: "er" },
+      { name: "جيبوتي", capital: "جيبوتي", description: "عاصمة جمهورية جيبوتي.", code: "dj" },
+      { name: "الغابون", capital: "ليبرفيل", description: "مدينة ساحلية حديثة.", code: "ga" },
+      { name: "غينيا الاستوائية", capital: "مالابو", description: "تقع على جزيرة بيوكو.", code: "gq" },
+      { name: "غينيا بيساو", capital: "بيساو", description: "تقع على مصب نهر غيبا.", code: "gw" },
+      { name: "الرأس الأخضر", capital: "برايا", description: "تقع على جزيرة سانتياغو.", code: "cv" },
+      { name: "ساو تومي وبرينسيب", capital: "ساو تومي", description: "عاصمة الدولة.", code: "st" },
+      { name: "إسواتيني", capital: "مبابان (الإدارية)", description: "سوازيلاند سابقاً.", code: "sz" },
+      { name: "ليسوتو", capital: "ماسيرو", description: "تقع على نهر كاليدون.", code: "ls" },
+      { name: "غامبيا", capital: "بانجول", description: "تقع على جزيرة.", code: "gm" }
+    ];
+
+    // --- 2. بناء الصفحة (مُحدَّث ليضيف الصور) ---
+    function buildPage() {
+      const container = document.getElementById('countries-container');
+
+      countriesData.forEach(country => {
+        const countryDiv = document.createElement('div');
+        countryDiv.className = 'country';
+        countryDiv.setAttribute('onclick', 'toggle(this)');
+        
+        const flagUrl = `https://flagcdn.com/w80/${country.code.toLowerCase()}.png`;
+        const descImageUrl = `https://placehold.co/400x250/5B92E5/ffffff?text=${encodeURIComponent(country.name)}`;
+        const placeholderFlag = 'https://placehold.co/50x34/eeeeee/aaaaaa?text=?';
+
+        countryDiv.innerHTML = `
+          <div class="country-header">
+            <img 
+              src="${flagUrl}" 
+              alt="علم ${country.name}" 
+              class="flag"
+              onerror="this.src='${placeholderFlag}';" 
+            >
+            <strong>${country.name}</strong>
+          </div>
+
+          <div class="country-details">
+            <img 
+              src="${descImageUrl}" 
+              alt="صورة لـ ${country.name}" 
+              class="desc-image"
+            >
+            <div class="capital">العاصمة: ${country.capital}</div>
+            <div class="description">${country.description}</div>
+          </div>
+        `;
+        
+        container.appendChild(countryDiv);
+      });
+    }
+
+    // --- 3. الدالة التفاعلية (مُحدَّثة) ---
+    function toggle(el) {
+      const details = el.querySelector('.country-details');
+      const isVisible = details.style.display === 'block';
+      
+      details.style.display = isVisible ? 'none' : 'block';
+      el.classList.toggle('expanded'); // لإضافة الكلاس عند الفتح
+    }
+
+    // --- 4. تشغيل الكود ---
+    buildPage();
+
+  </script>
+
+</body>
+</html>
